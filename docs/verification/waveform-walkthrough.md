@@ -199,5 +199,8 @@ Post-Loop:
 
 ## 7. Submission Artifacts Status
 
-- **Waveform Inspection:** Successfully performed via programmatic VCD analysis of genuine simulation dumps.
-- **GTKWave Graphical Screenshots:** Marked as **Pending**. If graphical image artifacts (`.png`) are required for the final Phase-5 college submission or academic report, they will be captured interactively in GTKWave by Bhargav and committed under `docs/verification/waveforms/`.
+- **Waveform Inspection:** Successfully performed via programmatic VCD analysis and interactive GTKWave review of genuine simulation dumps.
+- **GTKWave Graphical Screenshots:** Captured and saved under `docs/verification/waveforms/`:
+  - [`fig_wave_full_isa.jpg`](waveforms/fig_wave_full_isa.jpg) (`tb_full_isa.vcd`, 0–405 ns full ISA trace)
+  - [`fig_wave_fault_hold.png`](waveforms/fig_wave_fault_hold.png) (`tb_full_faults.vcd`, 0–150 ns fault gating and PC hold)
+  - [`fig_wave_reset_store.png`](waveforms/fig_wave_reset_store.png) (`tb_cpu_reset_memory.vcd`, 0–100 ns reset during pending store)

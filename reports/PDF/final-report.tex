@@ -3,6 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{url}
 \usepackage{amsmath}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{balance}
@@ -166,6 +167,30 @@ The flip-flop count consists of 8,192 data-RAM bits, 1,024 register-file bits,
 and 35 PC/fault-state bits. The two decoder sweeps account for 262,144 checks;
 other checks exercise components, integration, faults and reset. The netlist
 smoke test is reported separately from the RTL total.
+
+\subsection{Simulation Waveform Evidence}
+GTKWave waveform captures from Icarus Verilog VCD dumps verify instruction execution, control gating, diagnostic fault holding, and synchronous reset recovery across the integrated CPU test suites (Figs.~\ref{fig:wave_isa}--\ref{fig:wave_reset}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../../docs/verification/waveforms/fig_wave_full_isa.jpg}
+\caption{GTKWave capture of \texttt{tb\_full\_isa.vcd} (0--405~ns) showing clock, reset, branch decisions, memory read/write enables and data buses, register writeback (\texttt{debug\_rd}, \texttt{debug\_write\_data}), and \texttt{debug\_next\_pc} progression across the 38-instruction RV32I integration test.}
+\label{fig:wave_isa}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../../docs/verification/waveforms/fig_wave_fault_hold.png}
+\caption{GTKWave capture of \texttt{tb\_full\_faults.vcd} (0--150~ns, \texttt{scenarios[0]}) demonstrating pre-edge suppression of \texttt{debug\_execute}, \texttt{debug\_mem\_write}, and \texttt{debug\_reg\_write}, sticky \texttt{fault=1} and \texttt{fault\_cause=2'b11} latching while \texttt{debug\_pc} remains frozen at \texttt{0x00000008}, and recovery on active-high \texttt{reset}.}
+\label{fig:wave_fault}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../../docs/verification/waveforms/fig_wave_reset_store.png}
+\caption{GTKWave capture of \texttt{tb\_cpu\_reset\_memory.vcd} (0--100~ns) showing active-high \texttt{reset} at 40~ns cancelling a pending store by gating \texttt{debug\_mem\_write} low before the 45~ns clock edge and resetting \texttt{debug\_pc} to \texttt{0x00000000}, followed by normal execution after reset deasserts.}
+\label{fig:wave_reset}
+\end{figure*}
 
 \subsection{Distinction Between Generic Cells and FPGA Resources}
 Generic cells are abstract, technology-independent Boolean primitives. They do not correspond directly to FPGA Look-Up Tables (LUTs), Configurable Logic Blocks (CLBs), or dedicated hardware Block RAMs (BRAMs). The 8,192 flip-flops in data memory arise because single-cycle load writeback requires asynchronous read access; standard FPGA BRAMs require a synchronous read edge. This generic synthesis run does not perform place-and-route or device-specific timing closure.

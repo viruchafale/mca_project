@@ -185,6 +185,16 @@ During Phase-5 synthesis verification, the repository lead discovered an initial
 4. **Outcome:** Following this correction, the generated netlist successfully passed all 163 port-observable checks over the 38-instruction reference trace.
 5. **Attribution:** This RTL correction was authored by Viraj as part of the Phase-5 lead implementation. Rudraksh’s responsibility is the independent technical audit, verification documentation, and explanation of this defect and its evidence.
 
+### 5.5 Simulation Waveform Evidence
+GTKWave captures from generated simulation `.vcd` dumps visually confirm single-cycle execution, branch control flow, fault side-effect suppression, and synchronous reset behavior:
+
+- **Full ISA Execution (`tb_full_isa.vcd`, 0–405 ns):** Confirms `debug_branch_taken`, `debug_mem_read`, `debug_mem_write`, `debug_rd`, `debug_write_data`, and `debug_next_pc` transitions across the 38-instruction program.
+  ![Full ISA Simulation Waveform](../../docs/verification/waveforms/fig_wave_full_isa.jpg)
+- **Diagnostic Fault Gating (`tb_full_faults.vcd`, 0–150 ns):** Confirms pre-edge suppression of `debug_execute`, `debug_mem_write`, and `debug_reg_write`, with `fault=1` (`fault_cause=11`) holding `debug_pc` frozen at `0x00000008` until reset.
+  ![Fault Hold Simulation Waveform](../../docs/verification/waveforms/fig_wave_fault_hold.png)
+- **Reset During Pending Store (`tb_cpu_reset_memory.vcd`, 0–100 ns):** Confirms synchronous `reset=1` cancelling a pending `SW` (`debug_mem_write` forced to `0`) before the rising clock edge and returning `debug_pc` to `0x00000000`.
+  ![Reset Store Cancellation Waveform](../../docs/verification/waveforms/fig_wave_reset_store.png)
+
 ---
 
 ## VI. Performance Observations and Microarchitectural Analysis
